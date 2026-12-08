@@ -1,34 +1,36 @@
  /* width */
     ::-webkit-scrollbar {
-    width: 1px;
+    width: 5px;
+    border-radius: 50%;
     }
 
     /* Track */
     ::-webkit-scrollbar-track {
-    background: #dc3545; 
+    background: #55555500; 
     }
     
     /* Handle */
     ::-webkit-scrollbar-thumb {
-    background: #888; 
+    background: #dc3545; 
     }
 
     /* Handle on hover */
     ::-webkit-scrollbar-thumb:hover {
-    background: #555; 
+    background: #dc3545; 
     }
     @font-face {
         font-family: fonte;
         src: url(font.ttf);
     }
-    .corpo{width: 100%;max-width: 500px;display: block;margin:0 auto;padding: 2%;font-family: "fonte" ;height: 98vh;position: relative;margin-top: 1vh;overflow-y: auto;}
-    .botao{position:fixed;bottom:2vh;border-radius: 0;left:3%;width: 94%;font-weight: bold;}
+    .corpo{width: 100%;max-width: 500px;display: block;margin:0 auto;padding: 2%;font-family: "fonte" ;height: 98vh;position: relative;overflow-y: auto;}
+    .botao{position: fixed;bottom:1vh;left:2%;width: 96%;font-weight: bold;font-family: bold;border-radius: 0;z-index:999;}
+    .img-btn{position: relative;bottom: 80px;right: 20px;width: 60px;cursor: pointer;z-index: 1000;}
     .botaocard{width:100%;font-family: bold;border-radius: 0;text-align: left;margin: 5px 0;text-transform: uppercase;}
 
     input {border-radius: 0 !important}
     h3{text-align: center;font-size: 15px;}
     @media screen and (max-width:400px) {
-        .corpo{width: 98%;}
+        .corpo{width: 100%;}
     }
 
     .mesas{
@@ -59,10 +61,8 @@
         color: #ff0000;
         font-size: 9pt;
     }
-    .mesas .numeromesa{
-    }
-
-
+    /* .mesas .numeromesa{
+    } */
 .background-image {
      position: fixed;
      top: 0;
@@ -83,6 +83,6 @@
  .details-conta p{margin: 0;}
  .details-conta p span{font-weight: bold;}
 
- .topo {width: 100%;display: block;box-shadow:0px 0px 7.4px 1px rgba(255, 0, 0, 0.1);margin-bottom: 10px;padding: 10px;}
+ .topo {width: 100%;display: block;box-shadow:0px 0px 7.4px 1px rgba(0, 0, 0, 0.5);margin-bottom: 10px;padding: 10px;}
  .topo img{width:100px;display: block;margin:0 auto;}
  .topo h2{text-align: center;}

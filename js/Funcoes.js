@@ -1,12 +1,13 @@
 var Funcoes = {
     esse: this,
     "mostraProduto": function (categoria) {
-        document.querySelector(".categoria").innerHTML = categoria;
-        tabelaProdutos.getItem("produtos").then(function (dados) {
-            console.info(api);
-            (dados[categoria]).forEach(element => {
-                console.info(element);
-                var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
+        return new Promise((resolve, reject) => {
+            document.querySelector(".categoria").innerHTML = categoria;
+            tabelaProdutos.getItem("produtos").then(function (dados) {
+                console.info(api);
+                (dados[categoria]).forEach(element => {
+                    console.info(element);
+                    var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
                         <div class="card-body" style="padding:5px;">
                             <div class="row d-flex justify-content-between align-items-center">
                             <div class="col-md-3 col-lg-3 col-xl-3">
@@ -21,22 +22,26 @@ var Funcoes = {
                         </div>             
                         `);
 
-                document.querySelector("section").append(item[0]);
+                    document.querySelector("section").append(item[0]);
+                    resolve();
 
-            });
-        })
+                });
+            })
+        });
+
 
     },
 
 
 
     "renderProduto": function (categoria) {
-        document.querySelector(".categoria").innerHTML = categoria;
-        tabelaProdutos.getItem("produtos").then(function (dados) {
-            console.info(api);
-            (dados[categoria]).forEach(element => {
-                console.info(element);
-                var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
+        return new Promise((resolve, reject) => {
+            document.querySelector(".categoria").innerHTML = categoria;
+            tabelaProdutos.getItem("produtos").then(function (dados) {
+                console.info(api);
+                (dados[categoria]).forEach(element => {
+                    console.info(element);
+                    var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
                         <div class="card-body" style="padding:5px;">
                             <div class="row d-flex justify-content-between align-items-center">
                             <div class="col-md-3 col-lg-3 col-xl-3">
@@ -55,28 +60,31 @@ var Funcoes = {
                                         
                         `);
 
-                item[0].querySelector("button").addEventListener("click", function () {
-                    console.warn((element.nome))
-                    $(this).animate({ "opacity": "0" }, "fast");
-                    $(this).animate({ "opacity": "1" }, "fast");
-                    tabelaCarrinho.getItem((element.nome)).then(function (dados) {
-                        if (dados) {
-                            dados.qtd += 1;
-                            dados.total = dados.qtd * dados.preco;
-                            tabelaCarrinho.setItem((element.nome), dados);
-                            notificacao.sms("(+1) " + element.nome + "<br>Agora são " + dados.qtd);
-                        } else {
-                            tabelaCarrinho.setItem((element.nome), { nome: (element.nome), preco: (element.preco), qtd: 1, total: (element.preco) });
-                            notificacao.sms("Adicionou (1) " + element.nome + " ao carrinho");
-                        }
+                    item[0].querySelector("button").addEventListener("click", function () {
+                        console.warn((element.nome))
+                        $(this).animate({ "opacity": "0" }, "fast");
+                        $(this).animate({ "opacity": "1" }, "fast");
+                        tabelaCarrinho.getItem((element.nome)).then(function (dados) {
+                            if (dados) {
+                                dados.qtd += 1;
+                                dados.total = dados.qtd * dados.preco;
+                                tabelaCarrinho.setItem((element.nome), dados);
+                                notificacao.sms("(+1) " + element.nome + "<br>Agora são " + dados.qtd);
+                            } else {
+                                tabelaCarrinho.setItem((element.nome), { nome: (element.nome), preco: (element.preco), qtd: 1, total: (element.preco) });
+                                notificacao.sms("Adicionou (1) " + element.nome + " ao carrinho");
+                            }
+                        })
                     })
-                })
 
 
-                document.querySelector("section").append(item[0]);
+                    document.querySelector("section").append(item[0]);
+                    resolve();
+                });
+            })
 
-            });
-        })
+        });
+
 
     },
 
@@ -85,10 +93,11 @@ var Funcoes = {
     //CARRINHO
 
     carrinho: function () {
-        document.querySelector(".section").innerHTML = "";
-        tabelaCarrinho.iterate(function (valor, chave, iterationNumber) {
-            console.log(valor, chave);
-            var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
+        return new Promise((resolve, reject) => {
+            document.querySelector(".section").innerHTML = "";
+            tabelaCarrinho.iterate(function (valor, chave, iterationNumber) {
+                console.log(valor, chave);
+                var item = $(`<div class="card  mb-4" style="position: relative;border-radius: 0;">
                         <div class="card-body" style="padding:5px;">
                             <div class="row d-flex justify-content-between align-items-center">
                             <div class="col-md-3 col-lg-3 col-xl-3">
@@ -123,117 +132,128 @@ var Funcoes = {
                         
         `);
 
-            item[0].querySelector(".mais").addEventListener("click", function () {
-                console.warn((valor.nome))
-                $(this).animate({ "opacity": "0" }, "fast");
-                $(this).animate({ "opacity": "1" }, "fast");
-                var qtd = item[0].querySelector("#item_qtd").value;
-                tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
-                    dados.qtd = qtd;
-                    dados.total = qtd * dados.preco;
+                item[0].querySelector(".mais").addEventListener("click", function () {
+                    console.warn((valor.nome))
+                    $(this).animate({ "opacity": "0" }, "fast");
+                    $(this).animate({ "opacity": "1" }, "fast");
+                    var qtd = item[0].querySelector("#item_qtd").value;
+                    tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
+                        dados.qtd = qtd;
+                        dados.total = qtd * dados.preco;
 
-                    item[0].querySelector(".total").innerHTML = dados.total;
-                    return dados;
-                }).then(function (dados) {
-                    tabelaCarrinho.setItem((valor.nome), dados);
-                    Funcoes.carrinhoTotal();
-                })
-            });
-            item[0].querySelector(".menos").addEventListener("click", function () {
-                console.warn((valor.nome))
-                $(this).animate({ "opacity": "0" }, "fast");
-                $(this).animate({ "opacity": "1" }, "fast");
-                var qtd = item[0].querySelector("#item_qtd").value;
-                tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
-                    dados.qtd = qtd;
-                    dados.total = qtd * dados.preco;
+                        item[0].querySelector(".total").innerHTML = dados.total;
+                        return dados;
+                    }).then(function (dados) {
+                        tabelaCarrinho.setItem((valor.nome), dados);
+                        Funcoes.carrinhoTotal();
+                    })
+                });
+                item[0].querySelector(".menos").addEventListener("click", function () {
+                    console.warn((valor.nome))
+                    $(this).animate({ "opacity": "0" }, "fast");
+                    $(this).animate({ "opacity": "1" }, "fast");
+                    var qtd = item[0].querySelector("#item_qtd").value;
+                    tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
+                        dados.qtd = qtd;
+                        dados.total = qtd * dados.preco;
 
-                    item[0].querySelector(".total").innerHTML = dados.total;
-                    return dados;
-                }).then(function (dados) {
-                    tabelaCarrinho.setItem((valor.nome), dados);
-                    Funcoes.carrinhoTotal();
-                })
-            });
-            item[0].querySelector(".item_qtd").addEventListener("change", function () {
-                console.warn((valor.nome))
-                $(this).animate({ "opacity": "0" }, "fast");
-                $(this).animate({ "opacity": "1" }, "fast");
-                var qtd = item[0].querySelector("#item_qtd").value;
-                tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
-                    dados.qtd = qtd;
-                    dados.total = qtd * dados.preco;
+                        item[0].querySelector(".total").innerHTML = dados.total;
+                        return dados;
+                    }).then(function (dados) {
+                        tabelaCarrinho.setItem((valor.nome), dados);
+                        Funcoes.carrinhoTotal();
+                    })
+                });
+                item[0].querySelector(".item_qtd").addEventListener("change", function () {
+                    console.warn((valor.nome))
+                    $(this).animate({ "opacity": "0" }, "fast");
+                    $(this).animate({ "opacity": "1" }, "fast");
+                    var qtd = item[0].querySelector("#item_qtd").value;
+                    tabelaCarrinho.getItem((valor.nome)).then(function (dados) {
+                        dados.qtd = qtd;
+                        dados.total = qtd * dados.preco;
 
-                    item[0].querySelector(".total").innerHTML = dados.total;
-                    return dados;
-                }).then(function (dados) {
-                    tabelaCarrinho.setItem((valor.nome), dados);
-                    Funcoes.carrinhoTotal();
-                })
-            });
-            item[0].querySelector(".apagar").addEventListener("click", function () {
-                $(this).animate({ "opacity": "0" }, "fast");
-                $(this).animate({ "opacity": "1" }, "fast");
-                tabelaCarrinho.removeItem((valor.nome)).then(function () {
-                    document.querySelector(".section").innerHTML = '';
-                    Funcoes.carrinho();
-                })
-            });
+                        item[0].querySelector(".total").innerHTML = dados.total;
+                        return dados;
+                    }).then(function (dados) {
+                        tabelaCarrinho.setItem((valor.nome), dados);
+                        Funcoes.carrinhoTotal();
+                    })
+                });
+                item[0].querySelector(".apagar").addEventListener("click", function () {
+                    $(this).animate({ "opacity": "0" }, "fast");
+                    $(this).animate({ "opacity": "1" }, "fast");
+                    tabelaCarrinho.removeItem((valor.nome)).then(function () {
+                        document.querySelector(".section").innerHTML = '';
+                        Funcoes.carrinho();
+                    })
+                });
 
-            document.querySelector(".section").append(item[0]);
+                document.querySelector(".section").append(item[0]);
 
-        }).then(function () {
-            Funcoes.carrinhoTotal();
+            }).then(function () {
+                Funcoes.carrinhoTotal();
+                resolve();
+            })
+        });
 
-        })
 
 
     },
 
     carrinhoTotal: function () {
-        var zero = Number(0);
-        tabelaCarrinho.length().then(function (numberOfKeys) {
+        return new Promise((resolve, reject) => {
+            var zero = Number(0);
+            tabelaCarrinho.length().then(function (numberOfKeys) {
 
-            setTimeout(function () {
+                setTimeout(function () {
 
 
-                tabelaCarrinho.iterate(function (valor, chave, iterationNumber) {
-                    console.log(valor, chave, iterationNumber);
-                    zero += Number(valor.total)
-                    if (iterationNumber == numberOfKeys) {
-                        return zero;
-                    }
-                }).then(function (zero) {
-                    if (!zero) {
-                        document.querySelector(".carrinhoTotal").innerHTML = 0;
-                        document.querySelector(".carrinhoPedir").setAttribute("disabled", "disabled");
+                    tabelaCarrinho.iterate(function (valor, chave, iterationNumber) {
+                        console.log(valor, chave, iterationNumber);
+                        zero += Number(valor.total)
+                        if (iterationNumber == numberOfKeys) {
+                            return zero;
+                        }
+                    }).then(function (zero) {
+                        if (!zero) {
+                            document.querySelector(".carrinhoTotal").innerHTML = 0;
+                            document.querySelector(".carrinhoPedir").setAttribute("disabled", "disabled");
 
-                        return;
-                    }
-                    document.querySelector(".carrinhoTotal").innerHTML = zero;
-                    document.querySelector(".carrinhoPedir").removeAttribute("disabled");
-                })
-            }, 1000)
-        }).catch(function (err) {
+                            return;
+                        }
+                        document.querySelector(".carrinhoTotal").innerHTML = zero;
+                        document.querySelector(".carrinhoPedir").removeAttribute("disabled");
+                    })
+                }, 1000)
+                resolve();
+            }).catch(function (err) {
 
-            console.log(err);
+                reject(err);
+            });
         });
+
 
     },
 
     "reclamou": function () {
-        if (localStorage.getItem("reclamou")) {
-            document.querySelector(".faz_reclamacao").style.display = "none";
-            document.querySelector(".reclamou").style.display = "block";
-            return;
-        }
+        return new Promise((resolve, reject) => {
+            if (localStorage.getItem("reclamou")) {
+                document.querySelector(".faz_reclamacao").style.display = "none";
+                document.querySelector(".reclamou").style.display = "block";
+                return;
+            }
 
-        document.querySelector(".faz_reclamacao").style.display = "block";
-        document.querySelector(".reclamou").style.display = "none";
+            document.querySelector(".faz_reclamacao").style.display = "block";
+            document.querySelector(".reclamou").style.display = "none";
+            resolve();
+        });
+
     },
 
 
     "urlParam": function () {
+
         const urlParams = new URLSearchParams(window.location.search);
         var para = null;
         if (urlParams.size > 0) {
@@ -242,16 +262,20 @@ var Funcoes = {
         var restaurante = localStorage.getItem("restaurante");
         if (restaurante) {
             if (restaurante.length > 10) {
-                para =  restaurante
+                para = restaurante
             }
         }
         return para;
     },
 
-    "verApenasMenu": function(){
-        loader.abrir();
-        var para = this.urlParam();
-        location.href = `?${para}`;
+    "verApenasMenu": function () {
+        return new Promise((resolve, reject) => {
+            loader.abrir();
+            var para = this.urlParam();
+            location.href = `?${para}`;
+            resolve();
+        });
+
     }
 
 }

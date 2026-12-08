@@ -120,22 +120,22 @@ debliwui_menu.innerHTML = `
             <div class="relativa">
                 <span class="sair">Ativar notificações</span>
                 <div class="user">
-                    <!-- <a href="/definicoes" class="go-definicoes"><img class="definicoes-user" src="assets/gear.svg" style="z-index:2"></a> -->
-                    <img src="" style="width:100%;z-index:-0;text-shadow:0px 0px 2px 4px #000000;" class="pub">
+                    <!-- <a href="?definicoes" class="go-definicoes"><img class="definicoes-user" src="assets/gear.svg" style="z-index:2"></a> -->
+                    <img src="" style="width:100%;z-index:-0;text-shadow:0px 0px 2px 4px #000000;height:300px;max-height:fit-content" class="pub">
                     <p style="position:absolute;top:1vh;left:10%;z-index:2;font-weight:bold;font-color: #000000">Nome do cliente <br> MESA 2</p>
                 </div>
                 <ul>
-                    <a href="/home" class="home">
+                    <a href="?home" class="home">
                         <li> <img src="assets/home.svg"> <span>Início</span></li>
                     </a>
                     <div class="linha-divisoria"></div>
-                    <a href="/conta" class="conta">
+                    <a href="?conta" class="conta">
                         <li> <img src="assets/money-menu.svg"> <span>Conta</span></li>
                     </a>
-                    <a href="/privacidade" class="privacidade">
+                    <a href="?privacidade" class="privacidade">
                         <li> <img src="assets/handshake-menu.svg"> <span>Políticas de privacidade</span></li>
                     </a>
-                    <a href="/reclamacao" class="reclamacao">
+                    <a href="?reclamacao" class="reclamacao">
                         <li> <img src="assets/location-menu.svg"> <span>Livro de reclamações</span></li>
                     </a>
                 </ul>
@@ -175,16 +175,18 @@ class debliwuimenu extends HTMLElement {
     }
     routes = {
     404: "/pages/404.html",
-    "/": "/pages/inicio.html",
-    "/home": "/pages/home.html",
-    "/reclamacao": "/pages/reclamacao.html",
-    "/privacidade": "/pages/privacidade.html",
-    "/conta": "/pages/conta.html",
-    "/definicoes": "/pages/definicoes.html"
+    "": "/pages/inicio.html",
+    "home": "/pages/home.html",
+    "reclamacao": "/pages/reclamacao.html",
+    "privacidade": "/pages/privacidade.html",
+    "conta": "/pages/conta.html",
+    "definicoes": "/pages/definicoes.html"
 }
 
 handleLocation = async () => {
-    const path = window.location.pathname;
+    //const path = window.location.pathname;
+    loader.abrir();
+    var path = (new URLSearchParams(window.location.search).toString().split("=")[0]);
     const hash = window.location.hash;
     
     
@@ -193,46 +195,36 @@ handleLocation = async () => {
         var res = data.text();
         res.then(function(ui){
             document.querySelector(".corpo").innerHTML = ui;
-            if (path == "/reclamacao") {
-                loader.abrir();
-                setTimeout(function () {
-                    Funcoes.reclamou();
-                    loader.fechar();
-                }, 1000);
+            if (path == "reclamacao") {
+                Funcoes.reclamou().then(() => {
+                                setTimeout(function () {
+                                    loader.fechar();
+                                },1000)
+                            });
 
-            }else{
-                
             }
 
-        
-            if (hash == "") {
+            if (path == "home") {
                 
-            }
-            if (hash == "#chamarotaxi") {
-                
-            }
-
-            if (path == "/home") {
-                loader.abrir();
                 var slide = JSON.parse(localStorage.getItem("slide"));
                 document.querySelector(".corpo").prepend((new debliwuislideimg($, slide)));
-                Requests.verProdutos();
-                setTimeout(function () {
-
-                    
-
-                    loader.fechar();
-                }, 1000);
+                Requests.verProdutos().then(() => {
+                                setTimeout(function () {
+                                    loader.fechar();
+                                },1000)
+                            });
             }
-            if (path == "/conta") {
-                loader.abrir();
-                
+            if (path == "conta") {
+                Requests.verConta().then(() => {
+                                setTimeout(function () {
+                                    loader.fechar();
+                                },1000)
+                            })
+            }
+            if (path == "privacidade") {
                 setTimeout(function () {
-
-                    Requests.verConta();
-
-                    loader.fechar();
-                }, 1000);
+                                    loader.fechar();
+                                },1000)
             }
         })
     })
@@ -252,9 +244,11 @@ handleLocation = async () => {
        var $ = this.jquery;
         var esse = this;
 
-        Requests.slidePub();
-        var pub = (localStorage.getItem("pub"));
-        esse.shadowRoot.querySelector('.pub').setAttribute("src",api+"img/"+pub);
+        Requests.slidePub().then(()=>{
+            var pub = (localStorage.getItem("pub"));
+            esse.shadowRoot.querySelector('.pub').setAttribute("src",api+"/img/"+pub);
+        });
+        
 
         var route = this.getAttribute('route');
         this.shadowRoot.querySelector('.aciona-menu').addEventListener("click", function () {

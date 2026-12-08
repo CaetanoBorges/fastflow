@@ -5,9 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>DellDash</title>
         <link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+        <link rel="stylesheet" href="assets/hover-min.css">
+        <link rel="stylesheet" href="assets/driverJs.css">
         <link rel="stylesheet" href="assets/geral.css">
         <link rel="manifest" href="manifest.json">
         <script src="assets/bootstrap/jquery.js"></script>
+        <script src="assets/driverJs.js"></script>
         <script src="assets/localforage.js"></script>
         <script src="components/slideImg/lightSlider.js"></script>
         <script src="assets/bootstrap/bootstrap.min.js"></script>
@@ -15,9 +18,10 @@
         <script src="components/loader/loader.js"></script>
         <script src="components/slideImg/slideImg.js"></script>
         <script src="components/menu/menu.js"></script>
+        <script src="components/datacollector.js"></script>
         <script>
 
-            const api = 'https://website-81e4fc08.bsc.jwz.mybluehost.me/api/';
+            const api = 'https://website-81e4fc08.bsc.jwz.mybluehost.me/api';
 
             var tabelaCarrinho = localforage.createInstance({
                 name: "Carrinho"
@@ -38,13 +42,12 @@
         <div class="corpo">
 
         </div>
-        <br><br><br>
         <div class="background-image"><img src="back.jpg" alt></div>
         <!-- Modal -->
         <div class="modal fade" id="pedidos" tabindex="-1"
             aria-labelledby="pedidosLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content modal-lg" style="border-radius: 0;">
+            <div class="modal-dialog">
+                <div class="modal-content modal-lg modal-dialog-centered" style="border-radius: 0;">
                     <div class="modal-header">
                         <p class="modal-title" id="pedidosLabel"
                             style="text-align: center;font-weight: bold;">
@@ -93,14 +96,21 @@
     <script src="router.js"></script>
     <script src="sw.js"></script>
     <script>
-    
-    if((new URLSearchParams(window.location.search).toString().split("=")[0]) || (localStorage.getItem("restaurante") != null)){
-        Requests.verProdutos();
-    }
-    if(hash.split("#")[1] || (localStorage.getItem("mesa"))){
-        Requests.pullingConta();
-        Requests.pullingPedidos();
-    }
+    document.addEventListener("load", function(){
+        if((new URLSearchParams(window.location.search).toString().split("=")[0]) || (localStorage.getItem("restaurante") != null)){
+            Requests.verProdutos();
+        }
+        if(hash.split("#")[1] || (localStorage.getItem("mesa"))){
+            Requests.pullingConta();
+            Requests.pullingPedidos();
+        }
+        
+        const collector = new FrontendDataCollector({
+            debugMode: true,
+            trackAreas: true
+        });
+        collector.start();
+    });
     
 
 
@@ -120,6 +130,19 @@
         
     var menu = new debliwuimenu(null,$);
     document.querySelector("body").append(menu);
+
+
+    const driver = window.driver.js.driver;
+
+    const driverObj = driver();
+
+    driverObj.highlight({
+    element: ".aciona-menu",
+    popover: {
+        title: "Title",
+        description: "Description"
+    }
+    });
 </script>
 
 </html>
